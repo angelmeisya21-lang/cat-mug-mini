@@ -12,6 +12,15 @@ DST = os.path.join(DST_DIR, "entry.png")
 
 
 def main() -> None:
+    # Fail loudly rather than submit a picture the scorer would refuse:
+    # the brief wants one whole JPEG of at most 1 MiB.
+    size = os.path.getsize(SRC)
+    with open(SRC, "rb") as fh:
+        magic = fh.read(3)
+    if magic != b"\xff\xd8\xff":
+        raise SystemExit(f"{SRC} is not a JPEG (magic {magic.hex()})")
+    if size > 1024 * 1024:
+        raise SystemExit(f"{SRC} is {size} bytes, over the 1 MiB scorer limit")
     os.makedirs(DST_DIR, exist_ok=True)
     shutil.copyfile(SRC, DST)
     os.chmod(DST, 0o644)
